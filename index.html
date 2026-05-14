@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>소방 장비 QR 관리</title>
+
+<style>
+
+body{
+  margin:0;
+  padding:30px;
+  background:#f4f6f8;
+  font-family:"Malgun Gothic",sans-serif;
+}
+
+h1{
+  text-align:center;
+  color:#d62828;
+  margin-bottom:30px;
+}
+
+.form-box,
+.table-box{
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  margin-bottom:30px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  font-size:16px;
+}
+
+button{
+  margin-top:20px;
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:12px;
+  background:#d62828;
+  color:white;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#b71c1c;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  text-align:center;
+}
+
+th{
+  background:#d62828;
+  color:white;
+  padding:14px;
+}
+
+td{
+  border-bottom:1px solid #ddd;
+  padding:14px;
+}
+
+.qr-thumb img{
+  width:70px;
+  height:70px;
+  cursor:pointer;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.7);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content{
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  text-align:center;
+}
+
+.modal-content img{
+  width:300px;
+  height:300px;
+}
+
+.close-btn{
+  margin-top:20px;
+  padding:10px 20px;
+  border:none;
+  background:#333;
+  color:white;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+@media(max-width:768px){
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>소방 장비 QR 관리</h1>
+
+<div class="form-box">
+
+  <div class="grid">
+
+    <input
+      type="text"
+      id="equipmentName"
+      placeholder="장비명"
+    >
+
+    <input
+      type="text"
+      id="lifeSpan"
+      placeholder="내용연수"
+    >
+
+    <input
+      type="date"
+      id="inputDate"
+    >
+
+  </div>
+
+  <button onclick="addEquipment()">
+    QR 생성 및 등록
+  </button>
+
+</div>
+
+<div class="table-box">
+
+  <table>
+
+    <thead>
+      <tr>
+        <th>QR</th>
+        <th>장비명</th>
+        <th>내용연수</th>
+        <th>입력일자</th>
+      </tr>
+    </thead>
+
+    <tbody id="tableBody"></tbody>
+
+  </table>
+
+</div>
+
+<!-- 확대 모달 -->
+
+<div class="modal" id="modal">
+
+  <div class="modal-content">
+
+    <img id="largeQR">
+
+    <br>
+
+    <button class="close-btn" onclick="closeModal()">
+      닫기
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+function addEquipment(){
+
+  const equipmentName =
+    document.getElementById("equipmentName").value.trim();
+
+  const lifeSpan =
+    document.getElementById("lifeSpan").value.trim();
+
+  const inputDate =
+    document.getElementById("inputDate").value;
+
+  if(
+    equipmentName === "" ||
+    lifeSpan === "" ||
+    inputDate === ""
+  ){
+    alert("모든 항목을 입력하세요.");
+    return;
+  }
+
+  // QR 데이터
+
+  const qrData =
+`장비명:${equipmentName}
+내용연수:${lifeSpan}
+입력일자:${inputDate}`;
+
+  // QR 이미지 주소 생성
+
+  const qrURL =
+    "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="
+    + encodeURIComponent(qrData);
+
+  // 테이블 생성
+
+  const row =
+    document.createElement("tr");
+
+  row.innerHTML = `
+    <td class="qr-thumb">
+      <img
+        src="${qrURL}"
+        onclick="openModal('${qrURL}')"
+      >
+    </td>
+
+    <td>${equipmentName}</td>
+    <td>${lifeSpan}</td>
+    <td>${inputDate}</td>
+  `;
+
+  document.getElementById("tableBody")
+    .prepend(row);
+
+  // 입력 초기화
+
+  document.getElementById("equipmentName").value = "";
+  document.getElementById("lifeSpan").value = "";
+  document.getElementById("inputDate").value = "";
+
+}
+
+function openModal(qrURL){
+
+  document.getElementById("largeQR").src =
+    qrURL;
+
+  document.getElementById("modal").style.display =
+    "flex";
+
+}
+
+function closeModal(){
+
+  document.getElementById("modal").style.display =
+    "none";
+
+}
+
+</script>
+
+</body>
+</html>
